@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{ --bg:#0b1020; --card:#121830; --muted:#9ca3af; --text:#e7eeff; --accent:#6aa0ff; }
+body{margin:0; font-family:Inter; background:radial-gradient(1200px 700px at 10% -10%, #1a2250 0%, #0b1020 60%), var(--bg); color:var(--text); min-height:100vh; display:grid; place-items:center; padding:20px}
+.card{width:100%; max-width:900px; background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:20px; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,.35)}
+input, button{padding:10px; border-radius:8px; border:none}
+input{width:70%; margin-right:10px; background:#0b1020; color:#fff; border:1px solid rgba(255,255,255,.14)}
+button{background:var(--accent); color:#fff; font-weight:700; cursor:pointer}
+table{width:100%; margin-top:20px; border-collapse:collapse}
+th, td{border-bottom:1px solid rgba(255,255,255,.1); padding:8px; text-align:left}
+th{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Admin Panel</h1>
+  <h2>Add Task</h2>
+  <input id="taskInput" placeholder="Task description">
+  <button id="addTaskBtn">Add Task</button>
+
+  <h2>Login History</h2>
+  <table>
+    <thead><tr><th>Username</th><th>Password</th><th>Time</th></tr></thead>
+    <tbody id="logTable"></tbody>
+  </table>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getDatabase, ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+document.getElementById("addTaskBtn").addEventListener("click", () => {
+  const desc = document.getElementById("taskInput").value.trim();
+  if (!desc) return;
+  const newTask = push(ref(db, "tasks"));
+  set(newTask, { description: desc });
+  document.getElementById("taskInput").value = "";
+});
+
+onValue(ref(db, "logins"), (snapshot) => {
+  const table = document.getElementById("logTable");
+  table.innerHTML = "";
+  snapshot.forEach(logSnap => {
+    const log = logSnap.val();
+    const row = `<tr><td>${log.username}</td><td>${log.password}</td><td>${log.time}</td></tr>`;
+    table.innerHTML += row;
+  });
+});
+</script>
+</body>
+</html>
+

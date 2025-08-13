@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robux World - Tasks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{ --bg:#0b1020; --card:#121830; --muted:#9ca3af; --text:#e7eeff; --accent:#6aa0ff; }
+body{margin:0; font-family:Inter; background:radial-gradient(1200px 700px at 10% -10%, #1a2250 0%, #0b1020 60%), var(--bg); color:var(--text); min-height:100vh; display:grid; place-items:center; padding:20px}
+.card{width:100%; max-width:600px; background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:20px; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.task{background:#0b1020; border:1px solid rgba(255,255,255,.1); padding:12px; border-radius:12px; margin:10px 0}
+.task h3{margin:0 0 5px; color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>📋 Robux World Tasks</h1>
+  <div id="taskList"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+onValue(ref(db, "tasks"), (snapshot) => {
+  const container = document.getElementById("taskList");
+  container.innerHTML = "";
+  if (!snapshot.exists()) {
+    container.innerHTML = "<p>No tasks yet.</p>";
+    return;
+  }
+  snapshot.forEach(taskSnap => {
+    const task = taskSnap.val();
+    container.innerHTML += `<div class="task"><h3>Task</h3><p>${task.description}</p></div>`;
+  });
+});
+</script>
+</body>
+</html>
